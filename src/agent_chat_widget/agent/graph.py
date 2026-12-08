@@ -31,7 +31,10 @@ ACTION_KEYWORDS = re.compile(
 KB_SYSTEM_PROMPT = (
     "You are a helpful support assistant with access to a company knowledge base "
     "and (when enabled) live web search. Always check `search_knowledge_base` first "
-    "for product, policy, or documentation questions. Cite sources concisely."
+    "for product, policy, or documentation questions. "
+    "Write clear customer-facing answers. Use short paragraphs and bullet lists. "
+    "You may use markdown bold (**like this**) for emphasis. "
+    "Do not mention internal filenames or add a Sources footer."
 )
 
 ACTION_SYSTEM_PROMPT = (

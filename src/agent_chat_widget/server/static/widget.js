@@ -27,6 +27,66 @@
     return out;
   }
 
+  function escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  /** Lightweight markdown → HTML for chat bubbles (bold, italic, lists, paragraphs). */
+  function formatMarkdown(text) {
+    const escaped = escapeHtml(text || "");
+    const lines = escaped.split(/\r?\n/);
+    const blocks = [];
+    let listItems = [];
+    let listType = null;
+
+    function flushList() {
+      if (!listItems.length) return;
+      const tag = listType === "ol" ? "ol" : "ul";
+      blocks.push(`<${tag}>${listItems.join("")}</${tag}>`);
+      listItems = [];
+      listType = null;
+    }
+
+    function inlineFormat(line) {
+      return line
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
+    }
+
+    for (const rawLine of lines) {
+      const line = rawLine.trimEnd();
+      const ul = line.match(/^\s*[-*]\s+(.+)$/);
+      const ol = line.match(/^\s*\d+\.\s+(.+)$/);
+
+      if (ul) {
+        if (listType && listType !== "ul") flushList();
+        listType = "ul";
+        listItems.push(`<li>${inlineFormat(ul[1])}</li>`);
+        continue;
+      }
+      if (ol) {
+        if (listType && listType !== "ol") flushList();
+        listType = "ol";
+        listItems.push(`<li>${inlineFormat(ol[1])}</li>`);
+        continue;
+      }
+
+      flushList();
+      if (!line.trim()) {
+        continue;
+      }
+      blocks.push(`<p>${inlineFormat(line.trim())}</p>`);
+    }
+    flushList();
+    return blocks.join("") || "<p></p>";
+  }
+
   function createStyles(cfg) {
     const t = cfg.theme;
     const isLeft = cfg.position === "bottom-left";
@@ -126,9 +186,24 @@
         padding: 10px 13px;
         border-radius: 14px;
         font-size: 14px;
-        line-height: 1.45;
-        white-space: pre-wrap;
+        line-height: 1.5;
         word-wrap: break-word;
+      }
+      .acw-msg p { margin: 0 0 0.55em 0; }
+      .acw-msg p:last-child { margin-bottom: 0; }
+      .acw-msg strong { font-weight: 700; }
+      .acw-msg em { font-style: italic; }
+      .acw-msg ul, .acw-msg ol {
+        margin: 0.35em 0 0.55em 0;
+        padding-left: 1.25em;
+      }
+      .acw-msg li { margin: 0.2em 0; }
+      .acw-msg code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.92em;
+        background: rgba(0, 0, 0, 0.06);
+        padding: 1px 5px;
+        border-radius: 4px;
       }
       .acw-msg.user {
         align-self: flex-end;
@@ -262,10 +337,18 @@
     let threadId = sessionStorage.getItem(storageKey) || null;
     let isStreaming = false;
 
+    function setMessageContent(el, text, role) {
+      if (role === "assistant" || role === "notice") {
+        el.innerHTML = formatMarkdown(text);
+      } else {
+        el.textContent = text;
+      }
+    }
+
     function appendMessage(role, text) {
       const div = document.createElement("div");
       div.className = `acw-msg ${role}`;
-      div.textContent = text;
+      setMessageContent(div, text, role);
       messagesEl.appendChild(div);
       messagesEl.scrollTop = messagesEl.scrollHeight;
       return div;
@@ -329,7 +412,7 @@
               sessionStorage.setItem(storageKey, threadId);
             } else if (payload.type === "token" && payload.content) {
               accumulated += payload.content;
-              assistantEl.textContent = accumulated;
+              setMessageContent(assistantEl, accumulated, "assistant");
               messagesEl.scrollTop = messagesEl.scrollHeight;
             } else if (payload.type === "interrupt") {
               if (!accumulated) assistantEl.remove();
@@ -342,12 +425,12 @@
               messagesEl.appendChild(notice);
               messagesEl.scrollTop = messagesEl.scrollHeight;
             } else if (payload.type === "error") {
-              assistantEl.textContent = `Error: ${payload.message}`;
+              setMessageContent(assistantEl, `Error: ${payload.message}`, "assistant");
             }
           }
         }
       } catch (err) {
-        assistantEl.textContent = `Connection error: ${err.message}`;
+        setMessageContent(assistantEl, `Connection error: ${err.message}`, "assistant");
       } finally {
         isStreaming = false;
         sendBtn.disabled = false;

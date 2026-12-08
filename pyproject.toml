@@ -57,7 +57,6 @@ include = [
     "/README.md",
     "/pyproject.toml",
     "/.env.example",
-    "/examples",
     "/tests",
 ]
 

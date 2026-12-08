@@ -6,7 +6,7 @@ Installable Python SDK that turns company docs into a floating chat widget for a
 - **FastAPI SSE server** — streaming `/chat/stream`, `/ingest`, `/config`, and `/widget.js`
 - **Shadow DOM widget** — zero-dependency `widget.js` that embeds on any HTML site without CSS conflicts
 
-Optional extras (billing MCP actions, Human-in-the-Loop approvals, Tavily web search) ship with the package but are disabled in the dummy landing example.
+Optional extras (billing MCP actions, Human-in-the-Loop approvals, Tavily web search) ship with the package; disable them for a docs-only FAQ bot.
 
 ## Install from GitHub
 
@@ -67,23 +67,6 @@ Embed on any page:
   });
 </script>
 ```
-
-## Dummy landing example
-
-After install:
-
-```bash
-# from a clone, or copy examples/dummy-landing into your project
-cd examples/dummy-landing
-python app.py
-# open index.html in a browser (or serve it with any static file server)
-```
-
-See [`examples/dummy-landing/README.md`](examples/dummy-landing/README.md).
-
-## Full-featured demo
-
-[`examples/demo_app.py`](examples/demo_app.py) enables billing MCP + HITL approvals. Manager queue: `http://127.0.0.1:8000/admin`.
 
 ## API surface
 
