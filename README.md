@@ -10,11 +10,15 @@ Optional extras (billing MCP actions, Human-in-the-Loop approvals, Tavily web se
 
 ## Install from GitHub
 
-```bash
-pip install "git+https://github.com/gursewakDhillonSFS/agent-chat-widget.git"
-```
+Requires **Python 3.11+** (3.12 recommended).
 
-Requires Python 3.11+.
+```bash
+# with pip (use a 3.11+ venv)
+pip install "git+https://github.com/gursewakDhillonSFS/agent-chat-widget.git"
+
+# or with uv
+uv pip install "git+https://github.com/gursewakDhillonSFS/agent-chat-widget.git"
+```
 
 ## Configure
 
