@@ -4,10 +4,25 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agent-chat-widget"
-version = "0.1.0"
+version = "0.1.1"
 description = "Installable Python SDK combining a LangGraph multi-agent engine (RAG, Tavily, MCP, Human-in-the-Loop), FastAPI SSE server, and Shadow DOM chat widget."
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
+authors = [
+    { name = "Gursewak Dhillon" },
+]
+keywords = ["chat", "widget", "rag", "langgraph", "fastapi", "langchain"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Framework :: FastAPI",
+    "Topic :: Internet :: WWW/HTTP :: HTTP Servers",
+]
 dependencies = [
     "langgraph>=0.4.0",
     "langchain>=0.3.0",
